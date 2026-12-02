@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصتي مسؤوليتي — مدرسة سوق الليل والمقرقم الابتدائية</title>
+
+  <!-- خطوط عربية عصرية: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+            display: ['Tajawal', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            tealDeep: '#0f2933',
+            tealMid: '#163d4c',
+            cyanAccent: '#38bdf8',
+            goldWarm: '#d4af37',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #eef4f7;
+      --surface-card: #ffffff;
+      --accent-primary: #0f2933;
+      --accent-secondary: #d4af37;
+      --accent-highlight: #38bdf8;
+      --scratch-base: #133846;
+      --scratch-tint: #23657e;
+      --text-main: #0f2933;
+      --text-muted: #4b6372;
+    }
+
+    /* سمات الألوان الثلاث */
+    body[data-theme="teal-gold"] {
+      --bg-primary: #eef4f7;
+      --surface-card: #ffffff;
+      --accent-primary: #0f2933;
+      --accent-secondary: #d4af37;
+      --accent-highlight: #38bdf8;
+      --scratch-base: #133846;
+      --scratch-tint: #23657e;
+      --text-main: #0f2933;
+      --text-muted: #4b6372;
+    }
+
+    body[data-theme="emerald-gold"] {
+      --bg-primary: #edf7f3;
+      --surface-card: #ffffff;
+      --accent-primary: #0b3b2e;
+      --accent-secondary: #d4af37;
+      --accent-highlight: #10b981;
+      --scratch-base: #0f4c3a;
+      --scratch-tint: #1d7a5f;
+      --text-main: #082e24;
+      --text-muted: #3f665b;
+    }
+
+    body[data-theme="royal-navy"] {
+      --bg-primary: #eef2fa;
+      --surface-card: #ffffff;
+      --accent-primary: #142147;
+      --accent-secondary: #e0b443;
+      --accent-highlight: #60a5fa;
+      --scratch-base: #1b2d63;
+      --scratch-tint: #2f4da3;
+      --text-main: #101b3b;
+      --text-muted: #4a587d;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.13) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(212, 175, 55, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(15, 41, 51, 0.08) 0%, transparent 45%);
+    }
+
+    /* حركة فتح الغلاف ثلاثية الأبعاد */
+    .book-stage {
+      perspective: 1800px;
+    }
+
+    .cover-card {
+      background: linear-gradient(150deg, var(--accent-primary) 0%, #081820 100%);
+      box-shadow:
+        0 26px 55px -12px rgba(15, 41, 51, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, box-shadow 0.35s ease;
+      transform-origin: right center;
+    }
+
+    .cover-card:hover {
+      box-shadow:
+        0 30px 65px -12px rgba(15, 41, 51, 0.52),
+        0 0 0 2px rgba(212, 175, 55, 0.55);
+    }
+
+    .cover-card.opening {
+      transform: rotateY(-110deg) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .book-spine {
+      background: linear-gradient(to left, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.28), rgba(255, 255, 255, 0.08));
+    }
+
+    /* طبقة الكشط التفاعلية */
+    .scratch-wrapper {
+      position: relative;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.55s ease;
+    }
+
+    .scratch-canvas.revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes floatSparkle {
+      0% {
+        transform: translateY(0) scale(0.6) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-140px) scale(1.2) rotate(260deg);
+        opacity: 0;
+      }
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: floatSparkle 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(0.94); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .badge-celebrate {
+      animation: badgePop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toastBox {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    /* وضع العرض / البروجكتر */
+    body.projector-mode {
+      background-color: #07161c !important;
+      color: #f8fafc !important;
+    }
+
+    body.projector-mode .projector-hide {
+      display: none !important;
+    }
+
+    body.projector-mode .projector-stage {
+      max-width: 1180px !important;
+    }
+
+    /* تنسيقات الطباعة والحفظ */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f2933 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #viewCover {
+        display: none !important;
+      }
+      #viewBook {
+        display: flex !important;
+      }
+      .scratch-canvas {
+        display: none !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen flex flex-col justify-between" data-theme="teal-gold">
+
+  <!-- إشعار علوي (بديل alert) -->
+  <div id="toastBox" role="status" aria-live="polite"
+    class="no-print fixed top-5 left-1/2 -translate-x-1/2 -translate-y-24 opacity-0 z-50 bg-tealDeep text-white px-5 py-3 rounded-2xl shadow-xl border border-goldWarm/50 flex items-center gap-3 text-sm sm:text-base font-bold pointer-events-none">
+    <span class="inline-block w-2.5 h-2.5 rounded-full bg-goldWarm animate-ping"></span>
+    <span id="toastMessage">تم التحديث بنجاح</span>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="no-print w-full border-b border-tealDeep/10 bg-white/85 backdrop-blur-md sticky top-0 z-30 projector-hide">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- شعار وهوية المدرسة -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl text-goldWarm flex items-center justify-center shadow-md border border-goldWarm/40"
+          style="background-color: var(--accent-primary);">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3L2 8l10 5 10-5-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 13l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 18l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold leading-tight" style="color: var(--accent-primary);">
+              منصتي مسؤوليتي
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              الفصل الأعلى دخولاً
+            </span>
+          </div>
+          <p id="headerSchoolText" class="text-xs sm:text-sm font-semibold" style="color: var(--text-muted);">
+            مدرسة سوق الليل والمقرقم الابتدائية
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار التحكم -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <button id="btnSoundToggle" type="button" title="تشغيل أو كتم الصوت"
+          class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+          <svg id="soundOnIcon" class="w-4 h-4 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 text-rose-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="hidden sm:inline">الصوت</span>
+        </button>
+
+        <button id="btnProjectorMode" type="button"
+          class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+          <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="6" width="20" height="11" rx="2"></rect>
+            <circle cx="8" cy="11.5" r="2"></circle>
+            <line x1="14" y1="9.5" x2="18" y2="9.5"></line>
+            <line x1="14" y1="13.5" x2="18" y2="13.5"></line>
+          </svg>
+          <span>وضع العرض</span>
+        </button>
+
+        <button id="btnPrintView" type="button"
+          class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+          <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span class="hidden md:inline">طباعة / حفظ</span>
+        </button>
+
+        <button id="btnOpenCustomizer" type="button"
+          class="px-3.5 py-2.5 rounded-xl text-white shadow-md hover:opacity-95 transition active:scale-95 flex items-center gap-1.5 text-xs sm:text-sm font-extrabold"
+          style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-highlight));">
+          <svg class="w-4 h-4 text-goldWarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>تخصيص البيانات</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- زر إنهاء وضع العرض العائم -->
+  <button id="btnExitProjector" type="button"
+    class="no-print hidden fixed top-4 left-4 z-50 px-4 py-2 rounded-full bg-white/95 text-tealDeep shadow-xl border border-goldWarm font-extrabold text-xs sm:text-sm items-center gap-2 hover:bg-goldWarm transition">
+    <span>✕</span>
+    <span>إنهاء وضع العرض</span>
+  </button>
+
+  <!-- المسرح الرئيسي -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-9 flex flex-col items-center justify-center projector-stage">
+
+    <!-- المشهد الأول: الغلاف التفاعلي المتحرك -->
+    <section id="viewCover" class="w-full flex flex-col items-center book-stage">
+      <div class="cover-card relative w-full max-w-xl rounded-3xl p-7 sm:p-9 text-white select-none border border-goldWarm/45 overflow-hidden">
+
+        <!-- كعب الكتاب -->
+        <div class="book-spine absolute top-0 bottom-0 right-0 w-4 sm:w-5"></div>
+
+        <!-- نقوش هندسية ذهبية وسماوية -->
+        <svg class="absolute -left-12 -top-12 w-56 h-56 text-sky-400/15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+          <polygon points="100,10 190,100 100,190 10,100" stroke="currentColor" stroke-width="2" />
+          <polygon points="100,34 166,100 100,166 34,100" stroke="#d4af37" stroke-width="1.6" stroke-dasharray="5 5" />
+          <circle cx="100" cy="100" r="46" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+
+        <svg class="absolute -right-8 -bottom-10 w-44 h-44 text-amber-300/15 pointer-events-none" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="72" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" />
+          <polygon points="100,25 175,100 100,175 25,100" stroke="#38bdf8" stroke-width="1.5" />
+        </svg>
+
+        <div class="relative z-10 pr-3 flex flex-col items-center text-center space-y-4">
+          <!-- شارة المدرسة -->
+          <span id="coverSchoolBadge"
+            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-amber-200 border border-goldWarm/35">
+            مدرسة سوق الليل والمقرقم الابتدائية
+          </span>
+
+          <!-- أيقونة الكتاب والوسام -->
+          <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner relative">
+            <svg class="w-20 h-20 sm:w-24 sm:h-24" viewBox="0 0 120 120" fill="none">
+              <!-- كتاب مفتوح -->
+              <path d="M22 38C22 34.6863 24.6863 32 28 32H54C57.3137 32 60 34.6863 60 38V90C60 87.2386 57.7614 85 55 85H28C24.6863 85 22 82.3137 22 79V38Z" fill="#38bdf8" fill-opacity="0.25" stroke="#7dd3fc" stroke-width="2.5"/>
+              <path d="M98 38C98 34.6863 95.3137 32 92 32H66C62.6863 32 60 34.6863 60 38V90C60 87.2386 62.2386 85 65 85H92C95.3137 85 98 82.3137 98 79V38Z" fill="#d4af37" fill-opacity="0.25" stroke="#fde68a" stroke-width="2.5"/>
+              <!-- تاج / نجمة التميز -->
+              <path d="M60 11L63.8 18.8L72.4 20L66.2 26L67.7 34.5L60 30.4L52.3 34.5L53.8 26L47.6 20L56.2 18.8L60 11Z" fill="#d4af37" stroke="#fef08a" stroke-width="1.3"/>
+              <!-- خطوط الصفحات -->
+              <line x1="31" y1="47" x2="50" y2="47" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="31" y1="57" x2="47" y2="57" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="31" y1="67" x2="44" y2="67" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="70" y1="47" x2="89" y2="47" stroke="#fef9c3" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="70" y1="57" x2="86" y2="57" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="70" y1="67" x2="83" y2="67" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- العنوان الرئيسي -->
+          <div>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white drop-shadow">
+              منصتي مسؤوليتي
+            </h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-sky-100/90 font-semibold leading-relaxed">
+              توثيق وتكريم الفصل الأعلى دخولاً وتفاعلاً في منصة مدرستي
+            </p>
+          </div>
+
+          <!-- بطاقة فريق القيادة والعمل على الغلاف -->
+          <div class="w-full rounded-2xl bg-white/10 backdrop-blur-xs border border-white/15 p-3.5 text-right grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-xl">
+              <span class="text-amber-300 font-extrabold">مديرة المدرسة:</span>
+              <span id="coverPrincipalText" class="text-white font-bold">فاطم عسكر</span>
+            </div>
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-xl">
+              <span class="text-amber-300 font-extrabold">وكيلة المدرسة:</span>
+              <span id="coverVicePrincipalText" class="text-white font-bold">فاطمة فقيهي</span>
+            </div>
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-xl">
+              <span class="text-sky-300 font-extrabold">التوجيه الطلابي:</span>
+              <span id="coverCounselorText" class="text-white font-bold">ليلى جباري</span>
+            </div>
+            <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-xl">
+              <span class="text-sky-300 font-extrabold">المعلمة:</span>
+              <span id="coverTeacherText" class="text-white font-bold">فاطمة هزازي</span>
+            </div>
+            <div class="sm:col-span-2 flex items-center justify-center gap-1.5 bg-goldWarm/20 border border-goldWarm/35 px-3 py-1.5 rounded-xl">
+              <span class="text-amber-200 font-extrabold">المساعد الإداري:</span>
+              <span id="coverAdminText" class="text-white font-black">آمنة شعبي</span>
+            </div>
+          </div>
+
+          <!-- زر فتح الكتاب التفاعلي -->
+          <div class="pt-1">
+            <button id="btnOpenBook" type="button"
+              class="inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-goldWarm text-tealDeep font-black text-sm sm:text-base shadow-xl hover:brightness-105 active:scale-95 transition cursor-pointer">
+              <span>افتح الكتاب التفاعلي</span>
+              <svg class="w-5 h-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد الثاني: الكتاب التفاعلي المفتوح (صفحة يمنى + صفحة يسرى) -->
+    <section id="viewBook" class="hidden w-full flex flex-col items-center">
+
+      <!-- شريط معلومات علوي للكتاب -->
+      <div class="w-full max-w-6xl mb-4 flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur px-4 sm:px-5 py-3 rounded-2xl border border-slate-200/80 shadow-sm print-shadow-none">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-goldWarm"></span>
+          <span id="spreadSchoolHeader" class="text-xs sm:text-sm font-extrabold" style="color: var(--accent-primary);">
+            مدرسة سوق الليل والمقرقم الابتدائية
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+            مبادرة منصتي مسؤوليتي
+          </span>
+          <button id="btnBackToCover" type="button"
+            class="no-print px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+            ← إغلاق الكتاب
+          </button>
+        </div>
+      </div>
+
+      <!-- حاوية الكتاب ذي الصفحتين (RTL: اليمنى أولاً، اليسرى ثانياً) -->
+      <div class="w-full max-w-6xl rounded-3xl p-3 sm:p-6 shadow-2xl border border-goldWarm/35 bg-gradient-to-b from-slate-100 to-slate-200/80 print-shadow-none">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-0 rounded-2xl overflow-hidden shadow-lg bg-white relative print-shadow-none">
+
+          <!-- خط طيّ الكتاب في المنتصف للشاشات الكبيرة -->
+          <div class="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-7 z-10 pointer-events-none"
+            style="background: linear-gradient(to right, rgba(15,41,51,0.03), rgba(15,41,51,0.18), rgba(15,41,51,0.03));"></div>
+
+          <!-- الصفحة اليمنى: محاور المبادرة + لوحة القيادة المدرسية وفريق العمل -->
+          <article class="p-5 sm:p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-l border-slate-200/90 bg-gradient-to-bl from-white via-white to-slate-50/80">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3.5 py-1 rounded-full text-xs font-extrabold text-white"
+                  style="background-color: var(--accent-primary);">
+                  ركائز منصتي مسؤوليتي
+                </span>
+                <span class="text-xs font-bold text-slate-400">الصفحة اليمنى</span>
+              </div>
+
+              <h2 class="text-xl sm:text-2xl font-black mb-2" style="color: var(--accent-primary);">
+                التزامك اليومي يصنع تفوّقك
+              </h2>
+
+              <p class="text-xs sm:text-sm leading-relaxed text-slate-600 font-semibold mb-4">
+                تهدف مبادرة «منصتي مسؤوليتي» إلى تعزيز الانضباط الرقمي والمسؤولية الذاتية عبر متابعة الدروس وإنجاز المهام في منصة مدرستي.
+              </p>
+
+              <!-- بطاقات المحاور الأربعة -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+                <div class="p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-700 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">تنظيم الوقت</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">الدخول المبكر والالتزام بالجدول.</p>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">متابعة الدروس</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">الاطلاع على الشروحات والمصادر.</p>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-700 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polyline points="9 11 12 14 22 4"></polyline>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">حل الواجبات</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">إنجاز المهام والتقييمات في وقتها.</p>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl border border-slate-200/80 bg-white shadow-2xs flex items-start gap-2.5">
+                  <div class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-700 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">التواصل المستمر</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">التفاعل الإيجابي مع المعلمة والمدرسة.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- لوحة القيادة المدرسية وفريق العمل -->
+              <div class="rounded-2xl border border-goldWarm/40 bg-gradient-to-br from-slate-50 to-amber-50/40 p-3.5 sm:p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs sm:text-sm font-black flex items-center gap-1.5" style="color: var(--accent-primary);">
+                    <span class="w-2 h-2 rounded-full bg-goldWarm"></span>
+                    <span>القيادة المدرسية وفريق العمل</span>
+                  </span>
+                  <span class="text-[11px] font-bold text-amber-800">فريق المبادرة</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between">
+                    <span class="font-bold text-slate-500">مديرة المدرسة:</span>
+                    <span id="bookPrincipalText" class="font-extrabold text-slate-900">فاطم عسكر</span>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between">
+                    <span class="font-bold text-slate-500">وكيلة المدرسة:</span>
+                    <span id="bookVicePrincipalText" class="font-extrabold text-slate-900">فاطمة فقيهي</span>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between">
+                    <span class="font-bold text-slate-500">التوجيه الطلابي:</span>
+                    <span id="bookCounselorText" class="font-extrabold text-slate-900">ليلى جباري</span>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between">
+                    <span class="font-bold text-slate-500">المعلمة:</span>
+                    <span id="bookTeacherText" class="font-extrabold text-slate-900">فاطمة هزازي</span>
+                  </div>
+
+                  <div class="sm:col-span-2 p-2.5 rounded-xl bg-amber-50/90 border border-goldWarm/45 flex items-center justify-between">
+                    <span class="font-extrabold text-amber-900">المساعد الإداري:</span>
+                    <span id="bookAdminText" class="font-black text-tealDeep">آمنة شعبي</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- تذييل الصفحة اليمنى -->
+            <div class="pt-4 mt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+              <span id="rightPageSchoolFooter">مدرسة سوق الليل والمقرقم الابتدائية</span>
+              <span class="text-amber-700">معًا لتعلّم مستمر</span>
+            </div>
+          </article>
+
+          <!-- الصفحة اليسرى: بطاقة الكشط للكشف عن الفصل الأعلى دخولاً -->
+          <article class="p-5 sm:p-7 flex flex-col justify-between bg-gradient-to-br from-white via-white to-amber-50/40">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                  لوحة الشرف والتكريم 🏆
+                </span>
+                <span class="text-xs font-bold text-slate-400">الصفحة اليسرى</span>
+              </div>
+
+              <h2 class="text-xl sm:text-2xl font-black mb-2" style="color: var(--accent-primary);">
+                امسح الشاشة للكشف عن الفصل الأعلى دخولاً
+              </h2>
+
+              <p id="leftCongratsIntro" class="text-xs sm:text-sm leading-relaxed text-slate-600 font-semibold mb-4">
+                تقديرًا لانضباطهم وحرصهم المتميز على الدخول اليومي ومتابعة الدروس في منصة مدرستي، نحتفي بالفصل المتصدر:
+              </p>
+
+              <!-- منطقة الكشط التفاعلية -->
+              <div id="scratchContainer"
+                class="scratch-wrapper w-full min-h-[245px] sm:min-h-[265px] border-2 border-dashed border-goldWarm shadow-inner flex items-center justify-center relative">
+
+                <!-- المحتوى المخفي أسفل طبقة الكشط (وسام الفصل الأعلى دخولاً) -->
+                <div id="revealedBadgeCard"
+                  class="w-full h-full p-4 sm:p-5 flex flex-col items-center justify-center text-center bg-gradient-to-br from-amber-50 via-white to-sky-50">
+                  <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-goldWarm/25 text-amber-950 border border-goldWarm/50 text-xs font-extrabold mb-2">
+                    <span>👑</span>
+                    <span>الفصل الأعلى دخولاً</span>
+                  </div>
+
+                  <h3 id="revealedClassName" class="text-2xl sm:text-3xl font-black tracking-tight" style="color: var(--accent-primary);">
+                    الصف السادس الابتدائي (أ)
+                  </h3>
+
+                  <!-- شارة نسبة الدخول / التفاعل -->
+                  <div class="mt-2.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl text-white font-extrabold text-sm sm:text-base shadow-sm"
+                    style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-highlight));">
+                    <span>نسبة الدخول والتفاعل:</span>
+                    <span id="revealedLoginRate" class="text-goldWarm text-base sm:text-lg font-black">98%</span>
+                  </div>
+
+                  <p id="revealedCustomPraise" class="mt-2.5 text-xs sm:text-sm font-bold text-slate-700 max-w-sm leading-relaxed">
+                    مبارك لكم تصدّر قائمة الدخول والتفاعل في منصة مدرستي، ومزيدًا من التميز والإبداع!
+                  </p>
+
+                  <!-- توقيع الاعتماد داخل البطاقة المكشوفة -->
+                  <div class="mt-3 pt-2 border-t border-slate-200/80 w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-600">
+                    <span>مديرة المدرسة: <strong id="cardPrincipalName" class="text-slate-900">فاطم عسكر</strong></span>
+                    <span class="text-goldWarm">•</span>
+                    <span>المساعد الإداري: <strong id="cardAdminName" class="text-slate-900">آمنة شعبي</strong></span>
+                  </div>
+                </div>
+
+                <!-- لوحة الكشط Canvas -->
+                <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+
+                <!-- طبقة النجوم والاحتفال -->
+                <div id="sparkleLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+              </div>
+
+              <!-- شريط نسبة المسح وأزرار الكشف السريع / الإعادة -->
+              <div class="no-print mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                  <span>نسبة المسح:</span>
+                  <span id="scratchPercentText" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-tealDeep font-extrabold">0%</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button id="btnRevealNow" type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white shadow-sm hover:opacity-95 transition active:scale-95"
+                    style="background-color: var(--accent-primary);">
+                    كشف فوري ✨
+                  </button>
+                  <button id="btnResetScratch" type="button"
+                    class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition active:scale-95">
+                    إعادة الكشط
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- تذييل الصفحة اليسرى -->
+            <div class="pt-4 mt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+              <span>مديرة المدرسة: <strong id="leftFooterPrincipal" class="text-slate-900">فاطم عسكر</strong></span>
+              <button id="btnCopyCongrats" type="button"
+                class="no-print px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition font-extrabold">
+                نسخ تهنئة الفصل 📋
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- التذييل السفلي -->
+  <footer class="no-print w-full border-t border-tealDeep/10 bg-white/80 backdrop-blur py-3.5 px-4 text-center text-xs sm:text-sm font-bold projector-hide"
+    style="color: var(--text-muted);">
+    <span id="footerSchoolText">مدرسة سوق الليل والمقرقم الابتدائية</span>
+    <span class="mx-2 text-goldWarm">•</span>
+    <span>مديرة المدرسة: <strong id="footerPrincipalText">فاطم عسكر</strong></span>
+    <span class="mx-2 text-goldWarm">•</span>
+    <span>المساعد الإداري: <strong id="footerAdminText">آمنة شعبي</strong></span>
+  </footer>
+
+  <!-- نافذة تخصيص البيانات -->
+  <div id="customizerModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- رأس النافذة -->
+      <div class="px-6 py-4 text-white flex items-center justify-between" style="background-color: var(--accent-primary);">
+        <div>
+          <h2 class="text-lg font-black">تخصيص بيانات «منصتي مسؤوليتي»</h2>
+          <p class="text-xs text-sky-100/85">تحديث بيانات المدرسة، القيادة المدرسية، فريق العمل، والفصل الأعلى دخولاً</p>
+        </div>
+        <button id="btnCloseCustomizer" type="button" aria-label="إغلاق"
+          class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- نموذج التخصيص -->
+      <form id="customizerForm" class="p-6 overflow-y-auto space-y-4 text-sm">
+
+        <!-- اختيار السمة اللونية -->
+        <div>
+          <label class="block font-extrabold mb-2 text-slate-800">اختر سمة الألوان</label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-theme-choice="teal-gold"
+              class="theme-option p-3 rounded-2xl border-2 border-tealDeep bg-slate-50 flex flex-col items-center gap-1.5 font-bold text-xs transition">
+              <span class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-[#0f2933]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#d4af37]"></span>
+              </span>
+              <span>أزرق بترولي وذهبي</span>
+            </button>
+
+            <button type="button" data-theme-choice="emerald-gold"
+              class="theme-option p-3 rounded-2xl border-2 border-transparent bg-slate-50 hover:border-slate-200 flex flex-col items-center gap-1.5 font-bold text-xs transition">
+              <span class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-[#0b3b2e]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#d4af37]"></span>
+              </span>
+              <span>أخضر زمردي وذهبي</span>
+            </button>
+
+            <button type="button" data-theme-choice="royal-navy"
+              class="theme-option p-3 rounded-2xl border-2 border-transparent bg-slate-50 hover:border-slate-200 flex flex-col items-center gap-1.5 font-bold text-xs transition">
+              <span class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-[#142147]"></span>
+                <span class="w-4 h-4 rounded-full bg-[#e0b443]"></span>
+              </span>
+              <span>كحلي ملكي</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- اسم المدرسة -->
+        <div>
+          <label for="inputSchool" class="block font-extrabold mb-1 text-slate-800">اسم المدرسة</label>
+          <input id="inputSchool" type="text" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+        </div>
+
+        <!-- بيانات القيادة المدرسية وفريق العمل -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inputPrincipal" class="block font-extrabold mb-1 text-slate-800">مديرة المدرسة</label>
+            <input id="inputPrincipal" type="text" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+          </div>
+
+          <div>
+            <label for="inputVicePrincipal" class="block font-extrabold mb-1 text-slate-800">وكيلة المدرسة</label>
+            <input id="inputVicePrincipal" type="text" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+          </div>
+
+          <div>
+            <label for="inputCounselor" class="block font-extrabold mb-1 text-slate-800">التوجيه الطلابي</label>
+            <input id="inputCounselor" type="text" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+          </div>
+
+          <div>
+            <label for="inputTeacher" class="block font-extrabold mb-1 text-slate-800">المعلمة</label>
+            <input id="inputTeacher" type="text" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="inputAdmin" class="block font-extrabold mb-1 text-slate-800">المساعد الإداري</label>
+            <input id="inputAdmin" type="text" required
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+          </div>
+        </div>
+
+        <!-- الفصل الأعلى دخولاً + نسبة الدخول -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="inputTopClass" class="block font-extrabold mb-1 text-slate-800">الفصل الأعلى دخولاً</label>
+            <input id="inputTopClass" type="text" required placeholder="مثال: الصف السادس الابتدائي (أ)"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold" />
+          </div>
+          <div>
+            <label for="inputLoginRate" class="block font-extrabold mb-1 text-slate-800">نسبة الدخول / التفاعل</label>
+            <input id="inputLoginRate" type="text" required placeholder="مثال: 98%"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-bold text-center" />
+          </div>
+        </div>
+
+        <!-- عبارة التهنئة / التكريم -->
+        <div>
+          <label for="inputPraise" class="block font-extrabold mb-1 text-slate-800">عبارة التهنئة / التكريم</label>
+          <textarea id="inputPraise" rows="2" required
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-tealDeep focus:ring-2 focus:ring-sky-500/20 outline-none font-semibold leading-relaxed"></textarea>
+        </div>
+
+        <!-- أزرار الحفظ والاستعادة -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <button id="btnResetDefaults" type="button"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            استعادة الافتراضي
+          </button>
+
+          <button type="submit"
+            class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white shadow-md hover:opacity-95 transition active:scale-95"
+            style="background: linear-gradient(135deg, var(--accent-primary), var(--accent-highlight));">
+            حفظ وتطبيق التغييرات
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- عنصر مخفي لنسخ النص بأمان -->
+  <textarea id="clipboardFallback" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_STATE = {
+        theme: 'teal-gold',
+        school: 'مدرسة سوق الليل والمقرقم الابتدائية',
+        principal: 'فاطم عسكر',
+        vicePrincipal: 'فاطمة فقيهي',
+        counselor: 'ليلى جباري',
+        teacher: 'فاطمة هزازي',
+        admin: 'آمنة شعبي',
+        topClass: 'الصف السادس الابتدائي (أ)',
+        loginRate: '98%',
+        praise: 'مبارك لكم تصدّر قائمة الدخول والتفاعل في منصة مدرستي، ومزيدًا من التميز والإبداع!',
+        isBookOpen: false,
+        soundEnabled: true,
+        projectorMode: false,
+      };
+
+      let appState = { ...DEFAULT_STATE };
+
+      const els = {
+        toastBox: document.getElementById('toastBox'),
+        toastMessage: document.getElementById('toastMessage'),
+        headerSchoolText: document.getElementById('headerSchoolText'),
+        coverSchoolBadge: document.getElementById('coverSchoolBadge'),
+        coverPrincipalText: document.getElementById('coverPrincipalText'),
+        coverVicePrincipalText: document.getElementById('coverVicePrincipalText'),
+        coverCounselorText: document.getElementById('coverCounselorText'),
+        coverTeacherText: document.getElementById('coverTeacherText'),
+        coverAdminText: document.getElementById('coverAdminText'),
+
+        spreadSchoolHeader: document.getElementById('spreadSchoolHeader'),
+        bookPrincipalText: document.getElementById('bookPrincipalText'),
+        bookVicePrincipalText: document.getElementById('bookVicePrincipalText'),
+        bookCounselorText: document.getElementById('bookCounselorText'),
+        bookTeacherText: document.getElementById('bookTeacherText'),
+        bookAdminText: document.getElementById('bookAdminText'),
+        rightPageSchoolFooter: document.getElementById('rightPageSchoolFooter'),
+
+        cardPrincipalName: document.getElementById('cardPrincipalName'),
+        cardAdminName: document.getElementById('cardAdminName'),
+        leftFooterPrincipal: document.getElementById('leftFooterPrincipal'),
+        footerSchoolText: document.getElementById('footerSchoolText'),
+        footerPrincipalText: document.getElementById('footerPrincipalText'),
+        footerAdminText: document.getElementById('footerAdminText'),
+
+        // المشاهد
+        viewCover: document.getElementById('viewCover'),
+        viewBook: document.getElementById('viewBook'),
+        coverCard: document.querySelector('.cover-card'),
+        btnOpenBook: document.getElementById('btnOpenBook'),
+        btnBackToCover: document.getElementById('btnBackToCover'),
+
+        // الكشط والفصل الأعلى دخولاً
+        scratchContainer: document.getElementById('scratchContainer'),
+        scratchCanvas: document.getElementById('scratchCanvas'),
+        scratchPercentText: document.getElementById('scratchPercentText'),
+        sparkleLayer: document.getElementById('sparkleLayer'),
+        revealedBadgeCard: document.getElementById('revealedBadgeCard'),
+        revealedClassName: document.getElementById('revealedClassName'),
+        revealedLoginRate: document.getElementById('revealedLoginRate'),
+        revealedCustomPraise: document.getElementById('revealedCustomPraise'),
+        btnRevealNow: document.getElementById('btnRevealNow'),
+        btnResetScratch: document.getElementById('btnResetScratch'),
+        btnCopyCongrats: document.getElementById('btnCopyCongrats'),
+
+        // أزرار الشريط العلوي
+        btnSoundToggle: document.getElementById('btnSoundToggle'),
+        soundOnIcon: document.getElementById('soundOnIcon'),
+        soundOffIcon: document.getElementById('soundOffIcon'),
+        btnProjectorMode: document.getElementById('btnProjectorMode'),
+        btnExitProjector: document.getElementById('btnExitProjector'),
+        btnPrintView: document.getElementById('btnPrintView'),
+
+        // نافذة التخصيص
+        btnOpenCustomizer: document.getElementById('btnOpenCustomizer'),
+        btnCloseCustomizer: document.getElementById('btnCloseCustomizer'),
+        customizerModal: document.getElementById('customizerModal'),
+        customizerForm: document.getElementById('customizerForm'),
+        themeOptions: Array.from(document.querySelectorAll('.theme-option')),
+        inputSchool: document.getElementById('inputSchool'),
+        inputPrincipal: document.getElementById('inputPrincipal'),
+        inputVicePrincipal: document.getElementById('inputVicePrincipal'),
+        inputCounselor: document.getElementById('inputCounselor'),
+        inputTeacher: document.getElementById('inputTeacher'),
+        inputAdmin: document.getElementById('inputAdmin'),
+        inputTopClass: document.getElementById('inputTopClass'),
+        inputLoginRate: document.getElementById('inputLoginRate'),
+        inputPraise: document.getElementById('inputPraise'),
+        btnResetDefaults: document.getElementById('btnResetDefaults'),
+        clipboardFallback: document.getElementById('clipboardFallback'),
+      };
+
+      // مؤثرات صوتية مدمجة عبر Web Audio API
+      let audioCtx = null;
+      function playChime(freq = 659.25, duration = 0.14, type = 'sine') {
+        if (!appState.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (err) {
+          // تجاهل قيود التشغيل التلقائي للصوت
+        }
+      }
+
+      // إشعار علوي
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastMessage.textContent = msg;
+        els.toastBox.classList.remove('-translate-y-24', 'opacity-0');
+        els.toastBox.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toastBox.classList.remove('translate-y-0', 'opacity-100');
+          els.toastBox.classList.add('-translate-y-24', 'opacity-0');
+        }, 2800);
+      }
+
+      // تحديث الواجهة بالكامل
+      function renderAll() {
+        document.body.setAttribute('data-theme', appState.theme);
+
+        // النصوص الديناميكية
+        els.headerSchoolText.textContent = appState.school;
+        els.coverSchoolBadge.textContent = appState.school;
+        els.coverPrincipalText.textContent = appState.principal;
+        els.coverVicePrincipalText.textContent = appState.vicePrincipal;
+        els.coverCounselorText.textContent = appState.counselor;
+        els.coverTeacherText.textContent = appState.teacher;
+        els.coverAdminText.textContent = appState.admin;
+
+        els.spreadSchoolHeader.textContent = appState.school;
+        els.bookPrincipalText.textContent = appState.principal;
+        els.bookVicePrincipalText.textContent = appState.vicePrincipal;
+        els.bookCounselorText.textContent = appState.counselor;
+        els.bookTeacherText.textContent = appState.teacher;
+        els.bookAdminText.textContent = appState.admin;
+        els.rightPageSchoolFooter.textContent = appState.school;
+
+        els.cardPrincipalName.textContent = appState.principal;
+        els.cardAdminName.textContent = appState.admin;
+        els.leftFooterPrincipal.textContent = appState.principal;
+        els.footerSchoolText.textContent = appState.school;
+        els.footerPrincipalText.textContent = appState.principal;
+        els.footerAdminText.textContent = appState.admin;
+
+        // بيانات الفصل الأعلى دخولاً
+        els.revealedClassName.textContent = appState.topClass;
+        els.revealedLoginRate.textContent = appState.loginRate;
+        els.revealedCustomPraise.textContent = appState.praise;
+
+        // حالة الصوت
+        els.soundOnIcon.classList.toggle('hidden', !appState.soundEnabled);
+        els.soundOffIcon.classList.toggle('hidden', appState.soundEnabled);
+
+        // حالة وضع العرض
+        document.body.classList.toggle('projector-mode', appState.projectorMode);
+        els.btnExitProjector.classList.toggle('hidden', !appState.projectorMode);
+        els.btnExitProjector.classList.toggle('flex', appState.projectorMode);
+
+        // التبديل بين الغلاف والكتاب المفتوح
+        els.viewCover.classList.toggle('hidden', appState.isBookOpen);
+        els.viewBook.classList.toggle('hidden', !appState.isBookOpen);
+
+        if (appState.isBookOpen) {
+          requestAnimationFrame(() => initScratchCanvas(false));
+        }
+      }
+
+      // فتح الكتاب التفاعلي بحركة ثلاثية الأبعاد
+      els.btnOpenBook.addEventListener('click', () => {
+        els.coverCard.classList.add('opening');
+        playChime(783.99, 0.2);
+        setTimeout(() => {
+          els.coverCard.classList.remove('opening');
+          appState.isBookOpen = true;
+          renderAll();
+          initScratchCanvas(true);
+        }, 440);
+      });
+
+      els.btnBackToCover.addEventListener('click', () => {
+        appState.isBookOpen = false;
+        playChime(523.25, 0.14);
+        renderAll();
+      });
+
+      // منطق طبقة الكشط HTML5 Canvas (فأرة + لمس)
+      let isScratching = false;
+      let isRevealedComplete = false;
+
+      function getScratchPalette() {
+        const styles = getComputedStyle(document.body);
+        return {
+          base: styles.getPropertyValue('--scratch-base').trim() || '#133846',
+          tint: styles.getPropertyValue('--scratch-tint').trim() || '#23657e',
+        };
+      }
+
+      function initScratchCanvas(resetState = true) {
+        const canvas = els.scratchCanvas;
+        const container = els.scratchContainer;
+        if (!canvas || !container) return;
+
+        const rect = container.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        if (resetState) {
+          isRevealedComplete = false;
+          canvas.classList.remove('revealed');
+          els.scratchPercentText.textContent = '0%';
+        }
+
+        if (!isRevealedComplete) {
+          ctx.globalCompositeOperation = 'source-over';
+          const palette = getScratchPalette();
+          const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+          grad.addColorStop(0, palette.base);
+          grad.addColorStop(1, palette.tint);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, rect.width, rect.height);
+
+          // خطوط ذهبية مائلة خفيفة
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+          ctx.lineWidth = 2;
+          for (let x = -rect.height; x < rect.width + rect.height; x += 26) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x + rect.height, rect.height);
+            ctx.stroke();
+          }
+
+          // نص إرشادي على طبقة الكشط
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 17px Cairo, Tajawal, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('✦ امسح هنا للكشف عن الفصل الأعلى دخولاً ✦', rect.width / 2, rect.height / 2 - 12);
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '700 13px Cairo, Tajawal, sans-serif';
+          ctx.fillText('اسحب بالإصبع أو الفأرة', rect.width / 2, rect.height / 2 + 16);
+        }
+
+        ctx.restore();
+      }
+
+      function spawnSparkle(clientX, clientY) {
+        const rect = els.sparkleLayer.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const icons = ['✦', '★', '✨', '🏆'];
+        const span = document.createElement('span');
+        span.className = 'sparkle-particle text-base font-black';
+        span.textContent = icons[Math.floor(Math.random() * icons.length)];
+        span.style.left = `${x}px`;
+        span.style.top = `${y}px`;
+        span.style.color = Math.random() > 0.45 ? '#d4af37' : '#38bdf8';
+        els.sparkleLayer.appendChild(span);
+        setTimeout(() => span.remove(), 1200);
+      }
+
+      function scratchAtPoint(clientX, clientY) {
+        if (isRevealedComplete) return;
+        const canvas = els.scratchCanvas;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = canvas.width / (rect.width || 1);
+        const x = (clientX - rect.left) * dpr;
+        const y = (clientY - rect.top) * dpr;
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 26 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (Math.random() > 0.55) {
+          spawnSparkle(clientX, clientY);
+          playChime(880 + Math.random() * 160, 0.05, 'triangle');
+        }
+
+        updateScratchProgress();
+      }
+
+      let lastMeasure = 0;
+      function updateScratchProgress() {
+        const now = performance.now();
+        if (now - lastMeasure < 110) return;
+        lastMeasure = now;
+
+        const canvas = els.scratchCanvas;
+        const ctx = canvas.getContext('2d');
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+        let cleared = 0;
+        let total = 0;
+        for (let i = 3; i < pixels.length; i += 64) {
+          total++;
+          if (pixels[i] < 128) cleared++;
+        }
+
+        const pct = total ? Math.min(100, Math.round((cleared / total) * 100)) : 0;
+        els.scratchPercentText.textContent = `${pct}%`;
+
+        if (pct >= 42 && !isRevealedComplete) {
+          completeScratchReveal();
+        }
+      }
+
+      function completeScratchReveal() {
+        isRevealedComplete = true;
+        els.scratchPercentText.textContent = '100%';
+        els.scratchCanvas.classList.add('revealed');
+        els.revealedBadgeCard.classList.remove('badge-celebrate');
+        void els.revealedBadgeCard.offsetWidth;
+        els.revealedBadgeCard.classList.add('badge-celebrate');
+
+        playChime(1046.5, 0.28, 'sine');
+        showToast(`الفصل الأعلى دخولاً: ${appState.topClass} (${appState.loginRate})`);
+
+        const rect = els.scratchContainer.getBoundingClientRect();
+        for (let i = 0; i < 16; i++) {
+          setTimeout(() => {
+            spawnSparkle(
+              rect.left + 25 + Math.random() * Math.max(40, rect.width - 50),
+              rect.top + 25 + Math.random() * Math.max(40, rect.height - 50)
+            );
+          }, i * 40);
+        }
+      }
+
+      // أحداث الفأرة واللمس للكشط
+      els.scratchCanvas.addEventListener('mousedown', (e) => {
+        isScratching = true;
+        scratchAtPoint(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isScratching) return;
+        scratchAtPoint(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isScratching = false;
+      });
+
+      els.scratchCanvas.addEventListener(
+        'touchstart',
+        (e) => {
+          e.preventDefault();
+          isScratching = true;
+          const t = e.touches[0];
+          if (t) scratchAtPoint(t.clientX, t.clientY);
+        },
+        { passive: false }
+      );
+
+      els.scratchCanvas.addEventListener(
+        'touchmove',
+        (e) => {
+          e.preventDefault();
+          if (!isScratching) return;
+          const t = e.touches[0];
+          if (t) scratchAtPoint(t.clientX, t.clientY);
+        },
+        { passive: false }
+      );
+
+      els.scratchCanvas.addEventListener('touchend', () => {
+        isScratching = false;
+      });
+
+      els.btnRevealNow.addEventListener('click', completeScratchReveal);
+      els.btnResetScratch.addEventListener('click', () => {
+        initScratchCanvas(true);
+        playChime(523.25, 0.12);
+        showToast('تمت إعادة طبقة الكشط');
+      });
+
+      window.addEventListener('resize', () => {
+        if (appState.isBookOpen) {
+          initScratchCanvas(false);
+        }
+      });
+
+      // الصوت، وضع العرض، والطباعة
+      els.btnSoundToggle.addEventListener('click', () => {
+        appState.soundEnabled = !appState.soundEnabled;
+        renderAll();
+        showToast(appState.soundEnabled ? 'تم تفعيل المؤثرات الصوتية' : 'تم كتم الصوت');
+      });
+
+      els.btnProjectorMode.addEventListener('click', () => {
+        appState.projectorMode = true;
+        if (!appState.isBookOpen) {
+          appState.isBookOpen = true;
+        }
+        renderAll();
+        initScratchCanvas(!isRevealedComplete);
+        showToast('تم تفعيل وضع العرض للبروجكتر والسبورة الذكية');
+      });
+
+      els.btnExitProjector.addEventListener('click', () => {
+        appState.projectorMode = false;
+        renderAll();
+        showToast('تم إنهاء وضع العرض');
+      });
+
+      els.btnPrintView.addEventListener('click', () => {
+        if (!appState.isBookOpen) {
+          appState.isBookOpen = true;
+          renderAll();
+        }
+        window.print();
+      });
+
+      // نسخ تهنئة الفصل الأعلى دخولاً
+      els.btnCopyCongrats.addEventListener('click', () => {
+        const text = [
+          '🏆 مبادرة «منصتي مسؤوليتي»',
+          `🏫 ${appState.school}`,
+          `👑 الفصل الأعلى دخولاً: ${appState.topClass}`,
+          `📊 نسبة الدخول والتفاعل: ${appState.loginRate}`,
+          `✨ ${appState.praise}`,
+          `• مديرة المدرسة: ${appState.principal}`,
+          `• وكيلة المدرسة: ${appState.vicePrincipal}`,
+          `• التوجيه الطلابي: ${appState.counselor}`,
+          `• المعلمة: ${appState.teacher}`,
+          `• المساعد الإداري: ${appState.admin}`,
+        ].join('\n');
+
+        els.clipboardFallback.value = text;
+        els.clipboardFallback.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        showToast(ok ? 'تم نسخ تهنئة الفصل وبيانات المدرسة' : 'النص جاهز للنسخ');
+      });
+
+      // نافذة التخصيص
+      let pendingTheme = appState.theme;
+
+      function syncThemeButtons(selectedTheme) {
+        els.themeOptions.forEach((btn) => {
+          const active = btn.getAttribute('data-theme-choice') === selectedTheme;
+          btn.classList.toggle('border-tealDeep', active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-goldWarm/60', active);
+          btn.classList.toggle('border-transparent', !active);
+        });
+      }
+
+      els.btnOpenCustomizer.addEventListener('click', () => {
+        pendingTheme = appState.theme;
+        els.inputSchool.value = appState.school;
+        els.inputPrincipal.value = appState.principal;
+        els.inputVicePrincipal.value = appState.vicePrincipal;
+        els.inputCounselor.value = appState.counselor;
+        els.inputTeacher.value = appState.teacher;
+        els.inputAdmin.value = appState.admin;
+        els.inputTopClass.value = appState.topClass;
+        els.inputLoginRate.value = appState.loginRate;
+        els.inputPraise.value = appState.praise;
+        syncThemeButtons(pendingTheme);
+        els.customizerModal.classList.remove('hidden');
+      });
+
+      function closeCustomizer() {
+        els.customizerModal.classList.add('hidden');
+      }
+
+      els.btnCloseCustomizer.addEventListener('click', closeCustomizer);
+      els.customizerModal.addEventListener('click', (e) => {
+        if (e.target === els.customizerModal) closeCustomizer();
+      });
+
+      els.themeOptions.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pendingTheme = btn.getAttribute('data-theme-choice') || 'teal-gold';
+          syncThemeButtons(pendingTheme);
+        });
+      });
+
+      els.customizerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        appState.theme = pendingTheme;
+        appState.school = els.inputSchool.value.trim() || DEFAULT_STATE.school;
+        appState.principal = els.inputPrincipal.value.trim() || DEFAULT_STATE.principal;
+        appState.vicePrincipal = els.inputVicePrincipal.value.trim() || DEFAULT_STATE.vicePrincipal;
+        appState.counselor = els.inputCounselor.value.trim() || DEFAULT_STATE.counselor;
+        appState.teacher = els.inputTeacher.value.trim() || DEFAULT_STATE.teacher;
+        appState.admin = els.inputAdmin.value.trim() || DEFAULT_STATE.admin;
+        appState.topClass = els.inputTopClass.value.trim() || DEFAULT_STATE.topClass;
+        appState.loginRate = els.inputLoginRate.value.trim() || DEFAULT_STATE.loginRate;
+        appState.praise = els.inputPraise.value.trim() || DEFAULT_STATE.praise;
+
+        closeCustomizer();
+        renderAll();
+        if (appState.isBookOpen && !isRevealedComplete) {
+          initScratchCanvas(false);
+        }
+        playChime(783.99, 0.16);
+        showToast('تم حفظ وتحديث جميع البيانات بنجاح');
+      });
+
+      els.btnResetDefaults.addEventListener('click', () => {
+        pendingTheme = DEFAULT_STATE.theme;
+        els.inputSchool.value = DEFAULT_STATE.school;
+        els.inputPrincipal.value = DEFAULT_STATE.principal;
+        els.inputVicePrincipal.value = DEFAULT_STATE.vicePrincipal;
+        els.inputCounselor.value = DEFAULT_STATE.counselor;
+        els.inputTeacher.value = DEFAULT_STATE.teacher;
+        els.inputAdmin.value = DEFAULT_STATE.admin;
+        els.inputTopClass.value = DEFAULT_STATE.topClass;
+        els.inputLoginRate.value = DEFAULT_STATE.loginRate;
+        els.inputPraise.value = DEFAULT_STATE.praise;
+        syncThemeButtons(pendingTheme);
+        showToast('تمت استعادة البيانات الافتراضية');
+      });
+
+      // التهيئة الأولية
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
